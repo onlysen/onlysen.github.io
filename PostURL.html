@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-tw">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+	<title>POST URL</title>
+	<style>
+		body {
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			max-width: 800px;
+			margin: 50px auto;
+			padding: 20px;
+			background-color: #f5f5f5;
+		}
+
+		.container {
+			background-color: white;
+			padding: 30px;
+			border-radius: 8px;
+			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+		}
+
+		h1 {
+			color: #333;
+			margin-bottom: 20px;
+		}
+
+		.url-info {
+			background-color: #f8f9fa;
+			padding: 15px;
+			border-radius: 5px;
+			margin-bottom: 20px;
+			border-left: 4px solid #007bff;
+		}
+
+		.url-info label {
+			font-weight: bold;
+			color: #555;
+			display: block;
+			margin-bottom: 5px;
+		}
+
+		.url-info code {
+			color: #007bff;
+			word-break: break-all;
+		}
+
+		.json-preview {
+			background-color: #f8f9fa;
+			padding: 15px;
+			border-radius: 5px;
+			margin-bottom: 20px;
+			border-left: 4px solid #28a745;
+		}
+
+		.json-preview label {
+			font-weight: bold;
+			color: #555;
+			display: block;
+			margin-bottom: 10px;
+		}
+
+		.json-preview pre {
+			margin: 0;
+			color: #333;
+			white-space: pre-wrap;
+			word-wrap: break-word;
+		}
+
+		button {
+			background-color: #007bff;
+			color: white;
+			border: none;
+			padding: 12px 30px;
+			font-size: 16px;
+			border-radius: 5px;
+			cursor: pointer;
+			transition: background-color 0.3s;
+		}
+
+		button:hover {
+			background-color: #0056b3;
+		}
+
+		button:disabled {
+			background-color: #6c757d;
+			cursor: not-allowed;
+		}
+
+		.response {
+			margin-top: 20px;
+			padding: 15px;
+			border-radius: 5px;
+			display: none;
+		}
+
+		.response.success {
+			background-color: #d4edda;
+			border-left: 4px solid #28a745;
+			color: #155724;
+		}
+
+		.response.error {
+			background-color: #f8d7da;
+			border-left: 4px solid #dc3545;
+			color: #721c24;
+		}
+
+		.response h3 {
+			margin-top: 0;
+		}
+
+		.response pre {
+			margin: 10px 0 0 0;
+			white-space: pre-wrap;
+			word-wrap: break-word;
+		}
+
+		.loading {
+			display: none;
+			margin-top: 10px;
+			color: #007bff;
+		}
+
+		.form-group {
+			margin-bottom: 20px;
+		}
+
+		.form-group label {
+			font-weight: bold;
+			color: #555;
+			display: block;
+			margin-bottom: 8px;
+		}
+
+		.form-group input[type="text"],
+		.form-group input[type="url"],
+		.form-group textarea {
+			width: 100%;
+			padding: 10px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			font-size: 14px;
+			font-family: 'Courier New', monospace;
+			box-sizing: border-box;
+		}
+
+		.form-group textarea {
+			min-height: 100px;
+			resize: vertical;
+		}
+
+		.form-group input:focus,
+		.form-group textarea:focus {
+			outline: none;
+			border-color: #007bff;
+			box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+		}
+
+		.field-item {
+			display: flex;
+			gap: 10px;
+			margin-bottom: 15px;
+			align-items: flex-start;
+		}
+
+		.field-item input {
+			flex: 1;
+			padding: 10px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			font-size: 14px;
+			font-family: 'Courier New', monospace;
+			box-sizing: border-box;
+		}
+
+		.field-item input:focus {
+			outline: none;
+			border-color: #007bff;
+			box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+		}
+
+		.field-item .field-name {
+			min-width: 150px;
+		}
+
+		.field-item .field-value {
+			flex: 2;
+		}
+
+		.btn-delete {
+			background-color: #dc3545;
+			color: white;
+			border: none;
+			padding: 10px 15px;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 14px;
+			transition: background-color 0.3s;
+			flex-shrink: 0;
+		}
+
+		.btn-delete:hover {
+			background-color: #c82333;
+		}
+
+		.btn-add {
+			background-color: #28a745;
+			color: white;
+			border: none;
+			padding: 10px 20px;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 14px;
+			transition: background-color 0.3s;
+			margin-bottom: 20px;
+		}
+
+		.btn-add:hover {
+			background-color: #218838;
+		}
+
+		.fields-container {
+			margin-bottom: 20px;
+		}
+
+		.fields-container label {
+			font-weight: bold;
+			color: #555;
+			display: block;
+			margin-bottom: 10px;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<h1>POST URL</h1>
+
+		<div class="form-group">
+			<label for="targetUrlInput">目標 URL:</label>
+			<input type="url" id="targetUrlInput" placeholder="http://localhost:2751/Login/PostOneAuthorization" value="http://localhost:2751/Login/PostOneAuthorization">
+		</div>
+
+		<div class="form-group fields-container">
+			<label>POST 參數欄位:</label>
+			<div id="fieldsList">
+				<!-- 動態欄位將在這裡生成 -->
+			</div>
+			<button type="button" class="btn-add" onclick="addField()">+ 新增欄位</button>
+		</div>
+
+		<button id="submitBtn" onclick="postURL()">發送 POST 請求</button>
+	</div>
+
+	<script>
+		let fieldCounter = 0;
+
+		// 初始化預設欄位
+		function initDefaultFields() {
+			const defaultFields = [
+				{ name: 'key', value: '2025120311372124hSeIwjWv0MrpSsS9' },
+				{ name: 'data', value: 'DZ4BA9+UYwC0N2DAEulCW58lDB9lMsA96pXyj6QvdurEagBf+loj8ypv4IXB6yff2X+PJQKTg1rlpIKtGZB6dqLGJedGjKh1Pq91XDTOfDmsLdA5yKdaPi8X/Tfqhevy3ClL7+4CX153ZmqgYxTUY/5zrt2YvNpIDYLtx/7JN37qyKtS0nPpOIfKrj6Oa5CJQ2pYgG8UV1kIsEFzUlxbz12fjRA7zVvpkS9xU0f7cv8IJWcw+zcEQdsnwfv07knhdIxZ3Mh/ptN/amYbFlBopQ==' }
+			];
+			
+			defaultFields.forEach(field => {
+				addField(field.name, field.value);
+			});
+		}
+
+		// 新增欄位
+		function addField(name = '', value = '') {
+			fieldCounter++;
+			const fieldId = 'field_' + fieldCounter;
+			const fieldsList = document.getElementById('fieldsList');
+			
+			const fieldItem = document.createElement('div');
+			fieldItem.className = 'field-item';
+			fieldItem.id = fieldId;
+			
+			fieldItem.innerHTML = `
+				<input type="text" class="field-name" placeholder="欄位名稱" value="${name}" onchange="updateField('${fieldId}')">
+				<input type="text" class="field-value" placeholder="欄位值" value="${value}" onchange="updateField('${fieldId}')">
+				<button type="button" class="btn-delete" onclick="deleteField('${fieldId}')">刪除</button>
+			`;
+			
+			fieldsList.appendChild(fieldItem);
+		}
+
+		// 刪除欄位
+		function deleteField(fieldId) {
+			const fieldItem = document.getElementById(fieldId);
+			if (fieldItem) {
+				fieldItem.remove();
+			}
+		}
+
+		// 更新欄位（用於驗證等）
+		function updateField(fieldId) {
+			// 可以在這裡添加驗證邏輯
+		}
+
+		// 獲取所有欄位資料
+		function getAllFields() {
+			const fields = [];
+			const fieldItems = document.querySelectorAll('.field-item');
+			
+			fieldItems.forEach(item => {
+				const nameInput = item.querySelector('.field-name');
+				const valueInput = item.querySelector('.field-value');
+				
+				if (nameInput && valueInput) {
+					const name = nameInput.value.trim();
+					const value = valueInput.value.trim();
+					
+					if (name) { // 只添加有名稱的欄位
+						fields.push({ name: name, value: value });
+					}
+				}
+			});
+			
+			return fields;
+		}
+
+		// 發送 POST 請求
+		function postURL() {
+			// 從輸入欄位讀取值
+			const targetUrl = document.getElementById('targetUrlInput').value.trim();
+			const fields = getAllFields();
+
+			// 驗證輸入
+			if (!targetUrl) {
+				alert('請輸入目標 URL');
+				return;
+			}
+			
+			if (fields.length === 0) {
+				alert('請至少新增一個欄位');
+				return;
+			}
+
+			// 使用表單提交（繞過 CORS）
+			const form = document.createElement('form');
+			form.method = 'POST';
+			form.action = targetUrl;
+			form.target = '_blank';
+			form.style.display = 'none';
+
+			// 動態創建所有欄位
+			fields.forEach(field => {
+				const input = document.createElement('input');
+				input.type = 'hidden';
+				input.name = field.name;
+				input.value = field.value;
+				form.appendChild(input);
+			});
+
+			document.body.appendChild(form);
+			form.submit();
+			
+			setTimeout(() => {
+				document.body.removeChild(form);
+			}, 100);
+		}
+
+		// 頁面載入時初始化預設欄位
+		window.onload = function() {
+			initDefaultFields();
+		};
+	</script>
+</body>
+
+</html>
