@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-tw">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+	<title>八字命盤與流年運勢</title>
+	<style>
+		body {
+			font-family: 'Microsoft JhengHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			max-width: 1000px;
+			margin: 20px auto;
+			padding: 20px;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			min-height: 100vh;
+		}
+
+		/* RWD 響應式設計 */
+		@media (max-width: 768px) {
+			body {
+				padding: 10px;
+			}
+
+			.container {
+				padding: 20px;
+			}
+
+			h1 {
+				font-size: 24px;
+				padding-bottom: 10px;
+			}
+
+			.input-section {
+				padding: 20px;
+			}
+
+			.input-group {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 10px;
+			}
+
+			.input-group label {
+				margin-bottom: 5px;
+				min-width: auto;
+				width: 100%;
+			}
+
+			.input-group input,
+			.input-group select {
+				width: 100%;
+				min-width: auto;
+				font-size: 16px; /* 防止iOS自動縮放 */
+			}
+
+			.bazi-grid {
+				grid-template-columns: repeat(2, 1fr);
+				gap: 10px;
+			}
+
+			.bazi-chart,
+			.fortune-section {
+				padding: 20px;
+			}
+
+			.btn-calculate {
+				width: 100%;
+				padding: 12px 20px;
+				font-size: 16px;
+			}
+		}
+
+		@media (max-width: 480px) {
+			.bazi-grid {
+				grid-template-columns: 1fr;
+			}
+
+			h1 {
+				font-size: 20px;
+			}
+
+			.bazi-gan,
+			.bazi-zhi {
+				font-size: 28px;
+			}
+
+			.fortune-item {
+				padding: 8px;
+			}
+
+			.fortune-item h3 {
+				font-size: 16px;
+			}
+		}
+
+		.container {
+			background-color: white;
+			padding: 30px;
+			border-radius: 12px;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+		}
+
+		h1 {
+			color: #333;
+			text-align: center;
+			margin-bottom: 30px;
+			font-size: 28px;
+			border-bottom: 3px solid #667eea;
+			padding-bottom: 15px;
+		}
+
+		.input-section {
+			background-color: #f8f9fa;
+			padding: 25px;
+			border-radius: 8px;
+			margin-bottom: 30px;
+		}
+
+		.input-group {
+			display: flex;
+			gap: 15px;
+			margin-bottom: 20px;
+			align-items: center;
+			flex-wrap: wrap;
+		}
+
+		.input-group label {
+			font-weight: bold;
+			color: #555;
+			min-width: 80px;
+		}
+
+		.input-group input,
+		.input-group select {
+			padding: 10px;
+			border: 2px solid #ddd;
+			border-radius: 5px;
+			font-size: 16px;
+			transition: border-color 0.3s;
+			background-color: white;
+			cursor: pointer;
+		}
+
+		.input-group input:focus,
+		.input-group select:focus {
+			outline: none;
+			border-color: #667eea;
+			box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+		}
+
+		.input-group select {
+			min-width: 150px;
+		}
+
+		.btn-calculate {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			border: none;
+			padding: 15px 40px;
+			font-size: 18px;
+			border-radius: 8px;
+			cursor: pointer;
+			transition: transform 0.2s, box-shadow 0.2s;
+			display: block;
+			margin: 20px auto;
+			font-weight: bold;
+		}
+
+		.btn-calculate:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+		}
+
+		.result-section {
+			display: none;
+			margin-top: 30px;
+		}
+
+		.bazi-chart {
+			background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+			padding: 25px;
+			border-radius: 10px;
+			margin-bottom: 25px;
+			border: 3px solid #667eea;
+		}
+
+		.bazi-title {
+			font-size: 22px;
+			font-weight: bold;
+			color: #333;
+			margin-bottom: 20px;
+			text-align: center;
+		}
+
+		.bazi-grid {
+			display: grid;
+			grid-template-columns: repeat(4, 1fr);
+			gap: 15px;
+			margin-bottom: 20px;
+		}
+
+		.bazi-column {
+			text-align: center;
+		}
+
+		.bazi-label {
+			font-size: 14px;
+			color: #666;
+			margin-bottom: 8px;
+			font-weight: bold;
+		}
+
+		.bazi-pillar {
+			background: white;
+			padding: 15px;
+			border-radius: 8px;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+		}
+
+		.bazi-gan {
+			font-size: 32px;
+			font-weight: bold;
+			color: #667eea;
+			margin-bottom: 5px;
+		}
+
+		.bazi-zhi {
+			font-size: 32px;
+			font-weight: bold;
+			color: #764ba2;
+		}
+
+		.fortune-section {
+			background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+			padding: 25px;
+			border-radius: 10px;
+			margin-bottom: 25px;
+		}
+
+		.fortune-title {
+			font-size: 22px;
+			font-weight: bold;
+			color: #333;
+			margin-bottom: 15px;
+			text-align: center;
+		}
+
+		.fortune-content {
+			background: white;
+			padding: 20px;
+			border-radius: 8px;
+			line-height: 1.8;
+			color: #555;
+		}
+
+		.fortune-item {
+			margin-bottom: 15px;
+			padding: 10px;
+			background: #f8f9fa;
+			border-left: 4px solid #fdcb6e;
+			border-radius: 4px;
+		}
+
+		.fortune-item h3 {
+			margin: 0 0 10px 0;
+			color: #333;
+			font-size: 18px;
+		}
+
+		.fortune-item p {
+			margin: 5px 0;
+			color: #666;
+		}
+
+		.warning {
+			background-color: #fff3cd;
+			border: 1px solid #ffc107;
+			color: #856404;
+			padding: 15px;
+			border-radius: 5px;
+			margin-bottom: 20px;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<h1>🔮 八字命盤與流年運勢分析</h1>
+
+		<div class="input-section">
+			<div class="input-group">
+				<label>出生年份：</label>
+				<select id="year">
+					<option value="">請選擇年份</option>
+				</select>
+			</div>
+
+			<div class="input-group">
+				<label>出生月份：</label>
+				<select id="month">
+					<option value="">請選擇月份</option>
+				</select>
+			</div>
+
+			<div class="input-group">
+				<label>出生日期：</label>
+				<select id="day">
+					<option value="">請選擇日期</option>
+				</select>
+			</div>
+
+			<div class="input-group">
+				<label>出生時辰：</label>
+				<select id="hour">
+					<option value="">請選擇時辰</option>
+				</select>
+			</div>
+
+			<div class="input-group">
+				<label>出生分鐘：</label>
+				<select id="minute">
+					<option value="">請選擇分鐘</option>
+				</select>
+			</div>
+
+			<div class="input-group" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #ddd;">
+				<label style="font-size: 18px; color: #667eea; font-weight: bold;">流年年份：</label>
+				<select id="fortuneYear" style="font-size: 18px; font-weight: bold;">
+					<option value="">請選擇要查詢的流年年份</option>
+				</select>
+			</div>
+
+			<button class="btn-calculate" onclick="calculateBazi()">計算八字命盤</button>
+		</div>
+
+		<div class="result-section" id="resultSection">
+			<div class="bazi-chart">
+				<div class="bazi-title">📊 八字命盤</div>
+				<div class="bazi-grid" id="baziGrid">
+					<!-- 八字將在這裡顯示 -->
+				</div>
+			</div>
+
+			<div class="fortune-section">
+				<div class="fortune-title" id="fortuneTitle">🌟 流年運勢</div>
+				<div class="fortune-content" id="fortuneContent">
+					<!-- 運勢內容將在這裡顯示 -->
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		// 全域變數：儲存從JSON讀取的資料
+		let baziData = null;
+		let tianGanList = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+		let diZhiList = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+
+		// 從JSON檔案載入資料
+		async function loadBaziData() {
+			try {
+				const response = await fetch('bazi-data.json');
+				if (!response.ok) {
+					throw new Error('無法載入八字資料檔案');
+				}
+				baziData = await response.json();
+				console.log('八字資料載入成功');
+			} catch (error) {
+				console.error('載入資料失敗:', error);
+				alert('無法載入八字資料，請確保 bazi-data.json 檔案存在於同一目錄');
+			}
+		}
+
+		// 獲取天干地支的五行
+		function getWuXing(ganOrZhi) {
+			if (!baziData) return '';
+			if (baziData.tianGan[ganOrZhi]) {
+				return baziData.tianGan[ganOrZhi].wuxing;
+			}
+			if (baziData.diZhi[ganOrZhi]) {
+				return baziData.diZhi[ganOrZhi].wuxing;
+			}
+			return '';
+		}
+
+		// 獲取時辰地支
+		function getShiChenZhi(hour) {
+			if (!baziData) return 0;
+			for (let sc of baziData.shiChen) {
+				const [start, end] = sc.hour;
+				if (start === 23) {
+					if (hour >= 23 || hour <= end) {
+						return diZhiList.indexOf(sc.zhi);
+					}
+				} else {
+					if (hour >= start && hour <= end) {
+						return diZhiList.indexOf(sc.zhi);
+					}
+				}
+			}
+			return 0; // 預設子時
+		}
+
+		// 計算年柱
+		function getYearPillar(year) {
+			// 以1984年為甲子年作為基準
+			const baseYear = 1984;
+			let offset = (year - baseYear) % 60;
+			if (offset < 0) offset += 60;
+			
+			const ganIndex = offset % 10;
+			const zhiIndex = offset % 12;
+			
+			return {
+				gan: tianGanList[ganIndex],
+				zhi: diZhiList[zhiIndex]
+			};
+		}
+
+		// 計算月柱（簡化版，以節氣為準的計算較複雜，這裡用月份近似）
+		function getMonthPillar(year, month) {
+			// 以立春為年分界，這裡簡化處理
+			const baseYear = 1984;
+			const baseMonth = 2; // 1984年2月為甲寅月
+			
+			// 計算從基準月到目標月的月數差
+			const monthDiff = (year - baseYear) * 12 + (month - baseMonth);
+			const ganIndex = (monthDiff % 10 + 10) % 10;
+			const zhiIndex = (month - 1) % 12;
+			
+			return {
+				gan: tianGanList[ganIndex],
+				zhi: diZhiList[zhiIndex]
+			};
+		}
+
+		// 計算日柱（簡化版，實際需要複雜的曆法計算）
+		function getDayPillar(year, month, day) {
+			// 使用簡化演算法（實際應使用萬年曆）
+			// 這裡使用一個近似公式
+			const baseDate = new Date(1900, 0, 1); // 1900年1月1日
+			const targetDate = new Date(year, month - 1, day);
+			const daysDiff = Math.floor((targetDate - baseDate) / (1000 * 60 * 60 * 24));
+			
+			// 1900年1月1日為甲子日
+			const ganIndex = (daysDiff + 0) % 10;
+			const zhiIndex = (daysDiff + 0) % 12;
+			
+			return {
+				gan: tianGanList[ganIndex],
+				zhi: diZhiList[zhiIndex]
+			};
+		}
+
+		// 計算時柱
+		function getHourPillar(dayGan, hour) {
+			if (!baziData) {
+				// 如果資料未載入，使用簡化演算法
+				const dayGanIndex = tianGanList.indexOf(dayGan);
+				const hourGanStart = [0, 2, 4, 6, 8][dayGanIndex % 5];
+				const shiChenZhi = getShiChenZhi(hour);
+				const hourGanIndex = (hourGanStart + shiChenZhi) % 10;
+				return {
+					gan: tianGanList[hourGanIndex],
+					zhi: diZhiList[shiChenZhi]
+				};
+			}
+			
+			// 從JSON資料讀取時干起始值
+			const hourGanStart = baziData.hourPillarStart[dayGan] || 0;
+			const shiChenZhi = getShiChenZhi(hour);
+			const hourGanIndex = (hourGanStart + shiChenZhi) % 10;
+			
+			return {
+				gan: tianGanList[hourGanIndex],
+				zhi: diZhiList[shiChenZhi]
+			};
+		}
+
+		// 分析五行
+		function analyzeWuXing(bazi) {
+			const wuxingCount = { '木': 0, '火': 0, '土': 0, '金': 0, '水': 0 };
+			
+			bazi.forEach(pillar => {
+				const ganWuxing = getWuXing(pillar.gan);
+				const zhiWuxing = getWuXing(pillar.zhi);
+				if (ganWuxing) wuxingCount[ganWuxing]++;
+				if (zhiWuxing) wuxingCount[zhiWuxing]++;
+			});
+			
+			return wuxingCount;
+		}
+
+		// 產生流年運勢（從JSON資料讀取）
+		function generateFortune(bazi, wuxing, targetYear) {
+			if (!baziData || !baziData.liuNian) {
+				return generateFortuneSimple(bazi, wuxing, targetYear);
+			}
+
+			const riZhu = bazi[2].gan; // 日主
+			const riZhuWuXing = getWuXing(riZhu);
+			
+			// 從JSON讀取對應年份的流年資料
+			const liuNianData = baziData.liuNian[targetYear.toString()];
+			
+			if (!liuNianData) {
+				return generateFortuneSimple(bazi, wuxing, targetYear);
+			}
+			
+			// 從JSON讀取對應五行的運勢
+			const fortuneData = liuNianData.fortuneByWuxing[riZhuWuXing];
+			
+			if (!fortuneData) {
+				return generateFortuneSimple(bazi, wuxing, targetYear);
+			}
+
+			const yearGanZhi = getYearPillar(targetYear);
+			const yearName = `${yearGanZhi.gan}${yearGanZhi.zhi}年`;
+
+			return {
+				year: targetYear,
+				yearName: yearName,
+				overall: `${liuNianData.overall.description} ${fortuneData.overall}`,
+				career: fortuneData.career || '',
+				wealth: fortuneData.wealth || '',
+				health: fortuneData.health || '',
+				relationship: fortuneData.relationship || '',
+				study: fortuneData.study || '',
+				investment: fortuneData.investment || '',
+				travel: fortuneData.travel || '',
+				entrepreneurship: fortuneData.entrepreneurship || '',
+				advice: `${targetYear}年建議您保持低調務實的態度，專注於自身成長。${fortuneData.luckyColors ? `幸運顏色：${fortuneData.luckyColors.join('、')}，幸運數字：${fortuneData.luckyNumbers.join('、')}，幸運方位：${fortuneData.luckyDirections.join('、')}。` : ''}`,
+				luckyColors: fortuneData.luckyColors,
+				luckyNumbers: fortuneData.luckyNumbers,
+				luckyDirections: fortuneData.luckyDirections
+			};
+		}
+
+		// 簡化版運勢產生（當JSON資料不可用時）
+		function generateFortuneSimple(bazi, wuxing, targetYear) {
+			const yearPillar = getYearPillar(targetYear);
+			const riZhu = bazi[2].gan;
+			const riZhuWuXing = getWuXing(riZhu);
+			const liuNianWuXing = getWuXing(yearPillar.gan);
+
+			const sheng = baziData?.wuxingRelations?.相生 || { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
+			const ke = baziData?.wuxingRelations?.相克 || { '木': '土', '火': '金', '土': '水', '金': '木', '水': '火' };
+
+			let overall = '';
+			if (liuNianWuXing === riZhuWuXing) {
+				overall = `${targetYear}年對您而言是比肩之年，運勢平穩，適合穩紮穩打，不宜過於冒進。`;
+			} else if (liuNianWuXing === sheng[riZhuWuXing]) {
+				overall = `${targetYear}年為印星之年，有利學習進修，貴人運佳，適合提升自我。`;
+			} else if (liuNianWuXing === ke[riZhuWuXing]) {
+				overall = `${targetYear}年需注意壓力較大，宜謹慎行事，避免重大決策。`;
+			} else {
+				overall = `${targetYear}年運勢變化較大，需靈活應對，把握機會的同時注意風險。`;
+			}
+
+			const yearGanZhi = getYearPillar(targetYear);
+			const yearName = `${yearGanZhi.gan}${yearGanZhi.zhi}年`;
+
+			return {
+				year: targetYear,
+				yearName: yearName,
+				overall: overall,
+				career: wuxing['火'] >= 2 || wuxing['金'] >= 2 ? '事業運勢穩健，適合在現有基礎上拓展，下半年可能有新的合作機會。' : '事業發展需要更多耐心，建議專注於提升專業能力，等待時機。',
+				wealth: wuxing['土'] >= 2 ? '財運平穩，正財為主，投資需謹慎，避免高風險項目。' : '財運有波動，需做好理財規劃，量入為出，避免不必要的開支。',
+				health: wuxing['水'] < 1 || wuxing['火'] > 3 ? '需注意身體健康，特別是心血管和消化系統，建議定期體檢，保持規律作息。' : '健康運勢良好，但需注意季節變化，適度運動，保持身心平衡。',
+				relationship: wuxing['水'] >= 2 || wuxing['木'] >= 2 ? '感情運勢順遂，單身者可能有新的緣分，有伴者關係和諧穩定。' : '感情需要更多溝通和理解，避免因小事產生摩擦，多包容對方。',
+				advice: `${targetYear}年建議您保持低調務實的態度，專注於自身成長，多學習新知識，建立良好的人際關係。重要決策前多思考，避免衝動行事。`
+			};
+		}
+
+		// 主計算函數
+		async function calculateBazi() {
+			// 確保資料已載入
+			if (!baziData) {
+				await loadBaziData();
+			}
+			
+			if (!baziData) {
+				alert('無法載入八字資料，請稍後再試');
+				return;
+			}
+			const year = parseInt(document.getElementById('year').value);
+			const month = parseInt(document.getElementById('month').value);
+			const day = parseInt(document.getElementById('day').value);
+			const hour = parseInt(document.getElementById('hour').value);
+			const minute = parseInt(document.getElementById('minute').value);
+			const fortuneYear = parseInt(document.getElementById('fortuneYear').value);
+
+			// 驗證輸入
+			if (!year || !month || !day || hour === undefined || minute === undefined) {
+				alert('請填寫完整的出生資訊！');
+				return;
+			}
+
+			if (!fortuneYear) {
+				alert('請選擇要查詢的流年年份！');
+				return;
+			}
+
+			// 驗證日期是否有效（例如：2月30日不存在）
+			const maxDay = getDaysInMonth(year, month);
+			if (day > maxDay) {
+				alert(`該年該月只有 ${maxDay} 天，請重新選擇日期！`);
+				document.getElementById('day').value = '';
+				return;
+			}
+
+			// 計算八字
+			const yearPillar = getYearPillar(year);
+			const monthPillar = getMonthPillar(year, month);
+			const dayPillar = getDayPillar(year, month, day);
+			const hourPillar = getHourPillar(dayPillar.gan, hour);
+
+			const bazi = [
+				{ label: '年柱', gan: yearPillar.gan, zhi: yearPillar.zhi },
+				{ label: '月柱', gan: monthPillar.gan, zhi: monthPillar.zhi },
+				{ label: '日柱', gan: dayPillar.gan, zhi: dayPillar.zhi },
+				{ label: '時柱', gan: hourPillar.gan, zhi: hourPillar.zhi }
+			];
+
+			// 分析五行
+			const wuxing = analyzeWuXing(bazi);
+
+			// 顯示八字
+			displayBazi(bazi);
+
+			// 生成並顯示運勢
+			const fortune = generateFortune(bazi, wuxing, fortuneYear);
+			displayFortune(fortune, wuxing, fortuneYear);
+
+			// 顯示結果區域
+			document.getElementById('resultSection').style.display = 'block';
+		}
+
+		// 顯示八字
+		function displayBazi(bazi) {
+			const grid = document.getElementById('baziGrid');
+			grid.innerHTML = '';
+
+			bazi.forEach(pillar => {
+				const ganWuxing = getWuXing(pillar.gan);
+				const zhiWuxing = getWuXing(pillar.zhi);
+				const ganInfo = baziData?.tianGan[pillar.gan];
+				const zhiInfo = baziData?.diZhi[pillar.zhi];
+				
+				const column = document.createElement('div');
+				column.className = 'bazi-column';
+				column.innerHTML = `
+					<div class="bazi-label">${pillar.label}</div>
+					<div class="bazi-pillar">
+						<div class="bazi-gan" title="${ganInfo?.description || ''}">${pillar.gan}</div>
+						<div class="bazi-zhi" title="${zhiInfo?.description || ''}">${pillar.zhi}</div>
+						<div style="font-size: 12px; color: #999; margin-top: 5px;">
+							${ganWuxing}${zhiWuxing}
+						</div>
+						${ganInfo ? `<div style="font-size: 11px; color: #aaa; margin-top: 3px;">${ganInfo.yinyang}</div>` : ''}
+					</div>
+				`;
+				grid.appendChild(column);
+			});
+		}
+
+		// 顯示運勢
+		function displayFortune(fortune, wuxing, targetYear) {
+			const wuxingStr = Object.entries(wuxing)
+				.filter(([_, count]) => count > 0)
+				.map(([name, count]) => `${name}${count}`)
+				.join('、');
+
+			// 更新標題
+			const yearName = fortune.yearName || `${targetYear}年`;
+			document.getElementById('fortuneTitle').textContent = `🌟 ${targetYear}年 (${yearName}) 流年運勢`;
+
+			let luckyInfo = '';
+			if (fortune.luckyColors) {
+				luckyInfo = `
+					<p style="margin-top: 10px; font-size: 14px; color: #888;">
+						<strong>幸運顏色：</strong>${fortune.luckyColors.join('、')} | 
+						<strong>幸運數字：</strong>${fortune.luckyNumbers.join('、')} | 
+						<strong>幸運方位：</strong>${fortune.luckyDirections.join('、')}
+					</p>
+				`;
+			}
+
+			let additionalItems = '';
+			if (fortune.study) {
+				additionalItems += `
+					<div class="fortune-item">
+						<h3>📚 學業運勢</h3>
+						<p>${fortune.study}</p>
+					</div>
+				`;
+			}
+			if (fortune.investment) {
+				additionalItems += `
+					<div class="fortune-item">
+						<h3>💹 投資運勢</h3>
+						<p>${fortune.investment}</p>
+					</div>
+				`;
+			}
+			if (fortune.travel) {
+				additionalItems += `
+					<div class="fortune-item">
+						<h3>✈️ 旅行運勢</h3>
+						<p>${fortune.travel}</p>
+					</div>
+				`;
+			}
+			if (fortune.entrepreneurship) {
+				additionalItems += `
+					<div class="fortune-item">
+						<h3>🚀 創業運勢</h3>
+						<p>${fortune.entrepreneurship}</p>
+					</div>
+				`;
+			}
+
+			document.getElementById('fortuneContent').innerHTML = `
+				<div class="fortune-item">
+					<h3>📈 整體運勢</h3>
+					<p>${fortune.overall}</p>
+				</div>
+				<div class="fortune-item">
+					<h3>💼 事業運勢</h3>
+					<p>${fortune.career}</p>
+				</div>
+				<div class="fortune-item">
+					<h3>💰 財運分析</h3>
+					<p>${fortune.wealth}</p>
+				</div>
+				<div class="fortune-item">
+					<h3>🏥 健康運勢</h3>
+					<p>${fortune.health}</p>
+				</div>
+				<div class="fortune-item">
+					<h3>💕 感情運勢</h3>
+					<p>${fortune.relationship}</p>
+				</div>
+				${additionalItems}
+				<div class="fortune-item">
+					<h3>💡 開運建議</h3>
+					<p>${fortune.advice}</p>
+					<p style="margin-top: 10px; font-size: 14px; color: #888;">
+						<strong>五行分布：</strong>${wuxingStr || '平衡'}
+					</p>
+					${luckyInfo}
+				</div>
+			`;
+		}
+
+		// 判斷是否為閏年
+		function isLeapYear(year) {
+			return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+		}
+
+		// 獲取指定年月的天數
+		function getDaysInMonth(year, month) {
+			if (!year || !month) return 31;
+			
+			const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+			
+			if (month === 2 && isLeapYear(year)) {
+				return 29;
+			}
+			
+			return daysInMonth[month - 1];
+		}
+
+		// 初始化年份下拉選單
+		function initYearSelect() {
+			const yearSelect = document.getElementById('year');
+			const currentYear = new Date().getFullYear();
+			
+			for (let year = 1900; year <= 2100; year++) {
+				const option = document.createElement('option');
+				option.value = year;
+				option.textContent = year + '年';
+				if (year === currentYear) {
+					option.selected = true;
+				}
+				yearSelect.appendChild(option);
+			}
+		}
+
+		// 初始化月份下拉選單
+		function initMonthSelect() {
+			const monthSelect = document.getElementById('month');
+			
+			for (let month = 1; month <= 12; month++) {
+				const option = document.createElement('option');
+				option.value = month;
+				option.textContent = month + '月';
+				monthSelect.appendChild(option);
+			}
+		}
+
+		// 更新日期下拉選單
+		function updateDaySelect() {
+			const year = parseInt(document.getElementById('year').value);
+			const month = parseInt(document.getElementById('month').value);
+			const daySelect = document.getElementById('day');
+			
+			// 清空現有選項
+			daySelect.innerHTML = '<option value="">請選擇日期</option>';
+			
+			if (!year || !month) {
+				return;
+			}
+			
+			const daysInMonth = getDaysInMonth(year, month);
+			
+			for (let day = 1; day <= daysInMonth; day++) {
+				const option = document.createElement('option');
+				option.value = day;
+				option.textContent = day + '日';
+				daySelect.appendChild(option);
+			}
+		}
+
+		// 初始化時辰下拉選單
+		function initHourSelect() {
+			const hourSelect = document.getElementById('hour');
+			
+			for (let hour = 0; hour < 24; hour++) {
+				const option = document.createElement('option');
+				option.value = hour;
+				option.textContent = String(hour).padStart(2, '0') + '時';
+				hourSelect.appendChild(option);
+			}
+		}
+
+		// 初始化分鐘下拉選單
+		function initMinuteSelect() {
+			const minuteSelect = document.getElementById('minute');
+			
+			for (let minute = 0; minute < 60; minute++) {
+				const option = document.createElement('option');
+				option.value = minute;
+				option.textContent = String(minute).padStart(2, '0') + '分';
+				minuteSelect.appendChild(option);
+			}
+		}
+
+		// 初始化流年年份下拉選單
+		function initFortuneYearSelect() {
+			const fortuneYearSelect = document.getElementById('fortuneYear');
+			
+			for (let year = 2026; year <= 2036; year++) {
+				const option = document.createElement('option');
+				option.value = year;
+				option.textContent = year + '年';
+				if (year === 2026) {
+					option.selected = true; // 預設選擇2026年
+				}
+				fortuneYearSelect.appendChild(option);
+			}
+		}
+
+		// 頁面載入時初始化
+		window.addEventListener('DOMContentLoaded', function() {
+			loadBaziData();
+			initYearSelect();
+			initMonthSelect();
+			initHourSelect();
+			initMinuteSelect();
+			initFortuneYearSelect();
+			
+			// 監聽年份和月份變化，自動更新日期選單
+			document.getElementById('year').addEventListener('change', updateDaySelect);
+			document.getElementById('month').addEventListener('change', updateDaySelect);
+		});
+	</script>
+</body>
+
+</html>
